@@ -1,10 +1,9 @@
 <?php
-
 namespace App\Http\Controllers;
 
-use App\Models\Models\SPPD;
-use App\Models\Models\Pegawai;
-use App\Models\Models\Anggaran;
+use App\Models\SPPD;
+use App\Models\Pegawai;
+use App\Models\Anggaran;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
 use SimpleSoftwareIO\SimpleQrcode\Facades\QrCode;
@@ -148,5 +147,22 @@ class SPPDController extends Controller
             $sppd->save();
         }
         return redirect()->route('sppd.index')->with('success', 'SPPD selesai.');
+    }
+
+    /**
+     * Buku Kendali - show travel control card for a selected pegawai
+     */
+    public function kendali(Request $request)
+    {
+        $pegawaiList = Pegawai::all();
+        $pegawai = null;
+        $sppds = collect();
+        if ($request->filled('pegawai_id')) {
+            $pegawai = Pegawai::find($request->pegawai_id);
+            if ($pegawai) {
+                $sppds = SPPD::where('id_pegawai', $pegawai->id_idp)->orderBy('tgl_pergi')->get();
+            }
+        }
+        return view('sppd.kendali', compact('pegawaiList', 'pegawai', 'sppds'));
     }
 }
